@@ -1,0 +1,16 @@
+Phần 1: Phân tích logic
+Hiện tượng "mất trí nhớ" của giỏ hàng xảy ra do hai nguyên nhân chính liên quan đến vòng đời
+ của đối tượng trong Java Servlet:
+
+Cơ chế của HttpServletRequest: Bạn Fresher đang lưu trữ danh sách giỏ hàng vào request.
+setAttribute(). Đối tượng HttpServletRequest chỉ tồn tại trong duy nhất một chu kỳ Request
+-Response. Khi phản hồi (Response) được gửi về trình duyệt, đối tượng Request này sẽ bị hủy
+bỏ ngay lập tức.
+
+Ảnh hưởng của lệnh redirect: Lệnh response.sendRedirect("/checkout") yêu cầu trình duyệt
+thực hiện một Request hoàn toàn mới đến URL /checkout. Vì là request mới, nó không mang
+theo bất kỳ dữ liệu nào từ request cũ ở /add-to-cart. Đó là lý do tại sao sang trang checkout,
+giỏ hàng luôn có size = 0.
+
+Kết luận: Lỗi nằm ở việc chọn sai phạm vi lưu trữ (Scope). Để dữ liệu tồn tại qua nhiều
+request khác nhau trong cùng một phiên làm việc, ta phải dùng Session Scope.
